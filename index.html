@@ -1,0 +1,1446 @@
+﻿<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mevira Keep</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --surface: #131a2a;
+    --surface-2: #1c253b;
+    --card-border: #28344f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --brand-1: #6366f1;
+    --brand-2: #ec4899;
+    --brand-soft: rgba(99, 102, 241, 0.22);
+    --brand-text: #c7d2fe;
+    --topbar-bg: rgba(11, 15, 25, 0.85);
+  }
+  body.light {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #e9eef8;
+    --card-border: #d8e0ef;
+    --text: #0f172a;
+    --muted: #475569;
+    --brand-1: #4f46e5;
+    --brand-2: #e11d48;
+    --brand-soft: rgba(79, 70, 229, 0.14);
+    --brand-text: #3730a3;
+    --topbar-bg: rgba(244, 246, 251, 0.88);
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    min-height: 100vh;
+    transition: background .25s ease, color .25s ease;
+  }
+
+  /* Auth (Sign Up / Login / Forgot Password) Screen */
+  .auth-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .auth-card {
+    width: 100%; max-width: 410px; background: var(--surface);
+    border: 1px solid var(--card-border); border-radius: 22px;
+    padding: 24px 20px; box-shadow: 0 12px 32px rgba(0,0,0,.25);
+  }
+  .auth-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+  }
+  .auth-tabs {
+    display: flex; background: var(--surface-2); border-radius: 12px; padding: 4px; margin-bottom: 16px;
+  }
+  .auth-tab {
+    flex: 1; padding: 9px; border: 0; border-radius: 9px; background: transparent;
+    color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  .auth-tab.active {
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: #fff;
+  }
+  .auth-field { margin-bottom: 12px; }
+  .auth-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .auth-field input {
+    width: 100%; padding: 11px 12px; border-radius: 12px;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--card-border); outline: none; font-size: 14px;
+  }
+  .auth-field input:focus { border-color: var(--brand-1); }
+  .auth-submit {
+    width: 100%; padding: 12px; border: 0; border-radius: 14px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 6px;
+  }
+  .auth-link-row {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+  }
+  .auth-link-btn {
+    background: transparent; border: 0; color: var(--brand-text);
+    font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 0;
+  }
+  .auth-link-btn:hover { text-decoration: underline; }
+  .auth-error {
+    color: #fb7185; font-size: 13px; font-weight: 600; margin-top: 10px; text-align: center; min-height: 18px;
+  }
+.auth-success {
+    color: #34d399; font-size: 13px; font-weight: 600; margin-top: 10px; text-align: center;
+  }
+
+  /* Main App Wrapper */
+  .app-shell { display: none; padding-bottom: 96px; }
+  .app-shell.active { display: block; }
+
+  /* Top Header */
+  .topbar-wrap {
+    position: sticky; top: 0; z-index: 40; padding: 10px 12px;
+    background: var(--topbar-bg); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .brand-row {
+    max-width: 760px; margin: 0 auto 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
+  .brand-dot {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; flex-shrink: 0;
+  }
+  .brand-pill-stats { display: flex; gap: 6px; align-items: center; }
+  .stat-tag {
+    font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 20px;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--card-border);
+  }
+  .theme-toggle-btn {
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: #fff; border: 0; padding: 6px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .user-avatar-chip {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--brand-soft); color: var(--brand-text);
+    border: 1px solid var(--brand-1); font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  .search-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 4px 10px;
+    max-width: 760px; margin: 0 auto;
+  }
+  .icon-btn {
+    background: transparent; border: 0; color: var(--text); width: 36px; height: 36px;
+    border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+  .search-pill input {
+    flex: 1; background: transparent; border: 0; outline: none; color: var(--text);
+    font-size: 15px; min-width: 0;
+  }
+
+  /* View Header */
+  .view-header {
+    max-width: 760px; margin: 10px auto 6px; padding: 0 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .view-header h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--brand-text); text-transform: uppercase; letter-spacing: .6px; }
+  .clear-filter-btn {
+    background: var(--brand-soft); color: var(--brand-text); border: 0;
+    padding: 5px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Search Filter Panel */
+  .filter-panel { display: none; max-width: 760px; margin: 0 auto; padding: 10px 14px 18px; }
+  .filter-panel.open { display: block; }
+  .filter-sec-title { font-size: 13px; font-weight: 700; margin: 14px 0 8px; color: var(--muted); text-transform: uppercase; }
+  .filter-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .filter-chip-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; width: 70px; text-align: center; }
+  .filter-circle {
+    width: 64px; height: 44px; border-radius: 14px; background: var(--surface-2);
+    color: var(--text); display: flex; align-items: center; justify-content: center;
+    font-size: 19px; border: 2px solid var(--card-border);
+  }
+  .filter-chip-item.active .filter-circle { border-color: var(--brand-2); background: var(--brand-soft); }
+  .filter-chip-item span { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .color-dot {
+    width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--card-border);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .color-dot.active { outline: 3px solid var(--brand-2); }
+
+  /* Masonry Grid */
+  .notes-container { max-width: 760px; margin: 0 auto; padding: 6px 12px; column-count: 2; column-gap: 10px; }
+  .notes-container.single-col { column-count: 1; }
+  .note-card {
+    break-inside: avoid; margin-bottom: 10px;
+    background: var(--surface); border: 1px solid var(--card-border);
+    border-top: 3px solid var(--brand-1);
+    border-radius: 16px; padding: 12px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.08);
+  }
+  .note-card.pinned-card { border-top-color: var(--brand-2); }
+  .note-title { font-weight: 700; font-size: 15px; margin: 0 0 6px; line-height: 1.3; word-break: break-word; }
+  .note-body { font-size: 14px; color: var(--text); opacity: .9; white-space: pre-wrap; margin: 0; line-height: 1.45; word-break: break-word; }
+  .note-media { width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; background: #fff; }
+  .card-todos { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+  .card-todo-row { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+  .card-todo-row input { accent-color: var(--brand-1); width: 15px; height: 15px; margin: 0; }
+  .card-todo-row span.done { text-decoration: line-through; color: var(--muted); }
+  .card-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .mini-chip {
+    font-size: 11px; padding: 3px 8px; border-radius: 8px; font-weight: 600;
+    background: var(--brand-soft); color: var(--brand-text);
+  }
+  .card-quick-bar {
+    display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px;
+    border-top: 1px solid var(--card-border); padding-top: 6px;
+  }
+  .card-quick-bar button {
+    background: transparent; border: 0; color: var(--muted); font-size: 12px; font-weight: 600;
+    padding: 4px 7px; border-radius: 8px; cursor: pointer;
+  }
+  .card-quick-bar button:hover { color: var(--text); background: var(--surface-2); }
+  .empty-state { text-align: center; color: var(--muted); padding: 48px 16px; font-size: 15px; }
+
+  /* Left Drawer */
+  .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 80; display: none; }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 280px; max-width: 82vw;
+    background: var(--surface); border-right: 1px solid var(--card-border);
+    z-index: 90; padding: 16px 12px;
+    transform: translateX(-100%); transition: transform .22s ease; overflow-y: auto;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-brand { font-size: 20px; font-weight: 800; padding: 6px 12px 10px; display: flex; align-items: center; gap: 10px; }
+  .drawer-user-card {
+    background: var(--surface-2); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 10px 12px; margin: 4px 4px 12px;
+  }
+  .drawer-user-card b { display: block; font-size: 14px; }
+  .drawer-user-card small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-all; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+    border-radius: 14px; cursor: pointer; font-size: 15px; font-weight: 600;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .nav-item:hover { background: var(--surface-2); }
+  .nav-item.active { background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); color: #fff; }
+  .drawer-divider { height: 1px; background: var(--card-border); margin: 10px 8px; }
+
+  /* FAB Speed-Dial */
+  .fab-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.48); z-index: 60; display: none; }
+  .fab-overlay.open { display: block; }
+  .fab-container { position: fixed; right: 18px; bottom: 20px; z-index: 70; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .fab-menu { display: none; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .fab-menu.open { display: flex; }
+  .fab-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--surface); color: var(--text); border: 1px solid var(--card-border);
+    padding: 11px 18px; border-radius: 16px; font-size: 14px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  }
+  .fab-main {
+    width: 58px; height: 58px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: #fff; border: 0; font-size: 28px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.45);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Editor Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .editor-sheet {
+    background: var(--surface); color: var(--text); border: 1px solid var(--card-border);
+    width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+    border-radius: 20px; padding: 14px;
+  }
+  .editor-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .editor-input-title {
+    width: 100%; background: transparent; border: 0; outline: none;
+    color: var(--text); font-size: 19px; font-weight: 700; padding: 6px 4px;
+  }
+  .editor-textarea {
+    width: 100%; background: transparent; border: 0; outline: none; resize: vertical;
+    color: var(--text); font-size: 15px; padding: 6px 4px; min-height: 90px;
+  }
+  .todo-editor-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .todo-edit-row { display: flex; align-items: center; gap: 8px; }
+  .todo-edit-row input[type="text"] {
+    flex: 1; background: transparent; border: 0; border-bottom: 1px solid var(--card-border);
+    color: var(--text); padding: 6px 4px; outline: none; font-size: 14px;
+  }
+  .add-item-btn { background: transparent; border: 0; color: var(--brand-text); font-size: 14px; font-weight: 700; cursor: pointer; padding: 6px 4px; text-align: left; }
+  .draw-box { margin: 8px 0; text-align: center; }
+  #drawCanvas { width: 100%; height: 190px; background: #ffffff; border-radius: 12px; border: 1px solid var(--card-border); touch-action: none; cursor: crosshair; }
+  .editor-tools {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--card-border);
+  }
+  .tool-chip {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--card-border);
+    padding: 7px 11px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .editor-meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .editor-meta-row select, .editor-meta-row input {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 7px 10px; font-size: 13px; outline: none;
+  }
+
+  /* Settings View */
+  .settings-view { display: none; max-width: 640px; margin: 0 auto; padding: 10px 16px 40px; }
+  .settings-view.open { display: block; }
+  .settings-group-title { color: var(--brand-text); font-size: 14px; font-weight: 700; margin: 22px 0 8px; text-transform: uppercase; }
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 0; border-bottom: 1px solid var(--card-border); gap: 12px;
+  }
+  .setting-row small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .switch { position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #475569; border-radius: 28px; transition: .2s; }
+  .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + .slider { background: var(--brand-1); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+</style>
+</head>
+<body>
+
+  <!-- SIGN UP / LOGIN / FORGOT PASSWORD SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="brand-logo">
+          <span class="brand-dot">M</span>
+          <span>Mevira Keep</span>
+        </div>
+        <button type="button" id="authThemeBtn" class="theme-toggle-btn" onclick="quickToggleTheme()">☀️ Light</button>
+      </div>
+
+      <div id="authTabs" class="auth-tabs">
+        <button type="button" id="tabSignup" class="auth-tab active" onclick="switchAuthTab('signup')">Sign Up</button>
+        <button type="button" id="tabLogin" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
+      </div>
+
+      <form id="signupForm" onsubmit="handleSignup(event)">
+        <div class="auth-field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Apna naam likhein..." required>
+        </div>
+        <div class="auth-field">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="name@example.com" required>
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Kam se kam 4 akshar" minlength="4" required>
+        </div>
+        <button type="submit" class="auth-submit">Create Account</button>
+      </form>
+
+      <form id="loginForm" style="display:none" onsubmit="handleLogin(event)">
+        <div class="auth-field">
+          <label>Email Address</label>
+          <input type="email" id="logEmail" placeholder="name@example.com" required>
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="logPass" placeholder="Apna password likhein" required>
+        </div>
+        <button type="submit" class="auth-submit">Login to Mevira Keep</button>
+        <div class="auth-link-row">
+          <button type="button" class="auth-link-btn" onclick="openForgotForm()">🔑 Forgot Password?</button>
+        </div>
+      </form>
+
+      <form id="forgotForm" style="display:none" onsubmit="handleResetPassword(event)">
+        <div class="auth-field">
+          <label>Registered Email Address</label>
+          <input type="email" id="fpEmail" placeholder="name@example.com" required>
+        </div>
+        <div class="auth-field">
+          <label>Registered Full Name (Verification)</label>
+          <input type="text" id="fpName" placeholder="Account banate waqt jo naam diya tha" required>
+        </div>
+        <div class="auth-field">
+          <label>New Password</label>
+          <input type="password" id="fpNewPass" placeholder="Naya password (kam se kam 4 akshar)" minlength="4" required>
+        </div>
+        <button type="submit" class="auth-submit">Reset Password</button>
+        <div class="auth-link-row">
+          <button type="button" class="auth-link-btn" onclick="switchAuthTab('login')">← Back to Login</button>
+        </div>
+      </form>
+
+      <div id="authError" class="auth-error"></div>
+      <div id="authSuccess" class="auth-success"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="app-shell">
+    <div class="topbar-wrap">
+      <div class="brand-row">
+        <div class="brand-logo">
+          <span class="brand-dot">M</span>
+          <span>Mevira Keep</span>
+        </div>
+        <div class="brand-pill-stats">
+          <span id="statBadge" class="stat-tag">0 Notes</span>
+          <button type="button" id="quickThemeBtn" class="theme-toggle-btn" onclick="quickToggleTheme()">☀️ Light</button>
+          <div id="topAvatar" class="user-avatar-chip" onclick="openDrawer()" title="Profile">U</div>
+        </div>
+      </div>
+
+      <div class="search-pill">
+        <button type="button" class="icon-btn" id="menuOrBackBtn" onclick="handleTopLeftBtn()" title="Menu">☰</button>
+        <input id="searchInput" type="text" placeholder="Search Mevira Keep..." onfocus="openSearchFilters()" oninput="renderNotes()">
+        <button type="button" class="icon-btn" id="colToggleBtn" onclick="toggleColumns()" title="Switch Grid/List">☷</button>
+        <button type="button" class="icon-btn" id="sortToggleBtn" onclick="cycleSort()" title="Sort Notes">⇅</button>
+      </div>
+    </div>
+
+    <!-- Search Filter Panel -->
+    <div id="filterPanel" class="filter-panel">
+      <div class="filter-sec-title">Types</div>
+      <div class="filter-grid">
+        <div class="filter-chip-item" data-type="list" onclick="toggleTypeFilter('list')">
+          <div class="filter-circle">☑️</div><span>Lists</span>
+        </div>
+        <div class="filter-chip-item" data-type="audio" onclick="toggleTypeFilter('audio')">
+          <div class="filter-circle">🎙️</div><span>Audio</span>
+        </div>
+        <div class="filter-chip-item" data-type="image" onclick="toggleTypeFilter('image')">
+          <div class="filter-circle">🖼️</div><span>Images</span>
+        </div>
+        <div class="filter-chip-item" data-type="drawing" onclick="toggleTypeFilter('drawing')">
+          <div class="filter-circle">🖌️</div><span>Drawings</span>
+        </div>
+      </div>
+
+      <div class="filter-sec-title">Labels</div>
+      <div id="filterLabelsRow" class="filter-grid"></div>
+
+      <div class="filter-sec-title">Card Colors</div>
+      <div id="filterColorsRow" class="filter-grid" style="gap:10px"></div>
+    </div>
+
+    <!-- Active View Header -->
+    <div id="viewHeader" class="view-header">
+      <h2 id="viewTitle">Notes • Newest first</h2>
+      <button type="button" id="clearFilterBtn" class="clear-filter-btn" style="display:none" onclick="resetFilters()">Clear filters</button>
+    </div>
+
+    <!-- Main Notes Masonry Grid -->
+    <div id="notesGrid" class="notes-container"></div>
+
+    <!-- Settings Screen -->
+    <div id="settingsView" class="settings-view">
+      <div class="settings-group-title">Account</div>
+      <div class="setting-row">
+        <div>
+          <b id="setAccountName">User</b>
+          <small id="setAccountEmail">user@example.com</small>
+        </div>
+        <button type="button" class="tool-chip" style="color:#fb7185" onclick="logoutUser()">Logout</button>
+      </div>
+
+      <div class="settings-group-title">Appearance & Display</div>
+      <div class="setting-row">
+        <div>
+          Theme Mode
+          <small>Switch between Dark, Light, or System theme</small>
+        </div>
+        <select id="setTheme" onchange="saveSettings()" style="background:var(--surface-2);color:var(--text);border:1px solid var(--card-border);padding:8px 12px;border-radius:10px;font-weight:600">
+          <option value="dark">🌙 Dark Mode</option>
+          <option value="light">☀️ Light Mode</option>
+          <option value="system">📱 System default</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>Add new checklist items to bottom</div>
+        <label class="switch"><input type="checkbox" id="setAddBottom" onchange="saveSettings()"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div>Move checked items to bottom</div>
+        <label class="switch"><input type="checkbox" id="setMoveChecked" onchange="saveSettings()"><span class="slider"></span></label>
+      </div>
+
+      <div class="settings-group-title">Note Creation</div>
+      <div class="setting-row">
+        <div>
+          Create text notes by default
+          <small>Tap + directly to open text note instead of menu</small>
+        </div>
+        <label class="switch"><input type="checkbox" id="setDirectText" onchange="saveSettings()"><span class="slider"></span></label>
+      </div>
+
+      <div class="settings-group-title">Sharing & Backup</div>
+      <div class="setting-row">
+        <div>Enable sharing</div>
+        <label class="switch"><input type="checkbox" id="setEnableShare" onchange="saveSettings()"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div>Backup & Restore Notes</div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="tool-chip" onclick="exportBackup()">Export</button>
+          <button type="button" class="tool-chip" onclick="document.getElementById('restoreInput').click()">Restore</button>
+        </div>
+      </div>
+      <input type="file" id="restoreInput" accept=".json,.txt" style="display:none" onchange="importBackup(event)">
+    </div>
+
+    <!-- Left Navigation Drawer -->
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+    <aside id="navDrawer" class="drawer">
+      <div class="drawer-brand"><span class="brand-dot">M</span> Mevira Keep</div>
+      <div class="drawer-user-card">
+        <b id="drawerUserName">User Name</b>
+        <small id="drawerUserEmail">user@email.com</small>
+      </div>
+      <div class="nav-item active" data-view="notes" onclick="switchView('notes')">💡 Notes</div>
+      <div class="nav-item" data-view="reminders" onclick="switchView('reminders')">🔔 Reminders</div>
+      <div class="drawer-divider"></div>
+      <div id="drawerLabelsList"></div>
+      <div class="nav-item" onclick="createNewLabel()">➕ Create new label</div>
+      <div class="drawer-divider"></div>
+      <div class="nav-item" data-view="archive" onclick="switchView('archive')">📥 Archive</div>
+      <div class="nav-item" data-view="trash" onclick="switchView('trash')">🗑️ Trash</div>
+      <div class="nav-item" data-view="settings" onclick="switchView('settings')">⚙️ Settings</div>
+      <div class="drawer-divider"></div>
+      <div class="nav-item" style="color:#fb7185" onclick="logoutUser()">🚪 Logout</div>
+    </aside>
+
+    <!-- FAB Speed-Dial Menu -->
+    <div id="fabOverlay" class="fab-overlay" onclick="closeFabMenu()"></div>
+    <div id="fabContainer" class="fab-container">
+      <div id="fabMenu" class="fab-menu">
+        <button type="button" class="fab-pill" onclick="openNewNote('image')">🖼️ Image</button>
+        <button type="button" class="fab-pill" onclick="openNewNote('drawing')">🖌️ Drawing</button>
+        <button type="button" class="fab-pill" onclick="openNewNote('audio')">🎙️ Audio</button>
+        <button type="button" class="fab-pill" onclick="openNewNote('list')">☑️ List</button>
+        <button type="button" class="fab-pill" onclick="openNewNote('text')">Tt Text</button>
+      </div>
+      <button type="button" id="fabMainBtn" class="fab-main" onclick="handleFabClick()">+</button>
+    </div>
+
+    <!-- Note Create / Edit Modal -->
+    <div id="editorModal" class="modal-bg" onclick="if(event.target===this)saveAndCloseEditor()">
+      <div id="editorSheet" class="editor-sheet">
+        <div class="editor-top">
+          <button type="button" class="icon-btn" onclick="saveAndCloseEditor()" title="Save & Back">←</button>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="icon-btn" onclick="toggleEdPin()" title="Pin">📌</button>
+            <button type="button" class="icon-btn" onclick="toggleEdArchive()" title="Archive">📥</button>
+            <button type="button" class="icon-btn" onclick="deleteEdNote()" title="Delete">🗑️</button>
+          </div>
+        </div>
+
+        <img id="edImgPreview" class="note-media" style="display:none">
+
+        <div id="edDrawBox" class="draw-box" style="display:none">
+          <canvas id="drawCanvas" width="500" height="190"></canvas>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
+            <button type="button" class="tool-chip" onclick="clearCanvas()">Clear Drawing</button>
+            <button type="button" class="tool-chip" onclick="saveCanvasToNote()">Attach Drawing</button>
+          </div>
+        </div>
+
+        <div id="edAudioBox" style="display:none;margin:8px 0">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="tool-chip" id="recBtn" onclick="toggleRecordAudio()">🎙️ Start Recording</button>
+            <button type="button" class="tool-chip" onclick="dictateIntoNote()">🗣️ Voice-to-Text</button>
+          </div>
+          <div id="recStatus" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+          <audio id="edAudioPreview" controls style="display:none;width:100%;margin-top:6px"></audio>
+        </div>
+
+        <input id="edTitle" class="editor-input-title" placeholder="Title">
+        <textarea id="edText" class="editor-textarea" placeholder="Write your note..."></textarea>
+
+        <div id="edChecklistArea" style="display:none">
+          <div id="edTodoList" class="todo-editor-list"></div>
+          <button type="button" class="add-item-btn" onclick="addEditorTodoItem()">+ List item</button>
+        </div>
+
+        <div class="editor-meta-row">
+          <select id="edLabel"></select>
+          <input type="datetime-local" id="edReminder">
+        </div>
+        <div id="edColorRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+
+        <div class="editor-tools">
+          <button type="button" class="tool-chip" onclick="document.getElementById('edImageInput').click()">🖼️ Image</button>
+          <button type="button" class="tool-chip" onclick="toggleEdSection('edDrawBox')">🖌️ Drawing</button>
+          <button type="button" class="tool-chip" onclick="toggleEdSection('edAudioBox')">🎙️ Audio</button>
+          <button type="button" class="tool-chip" onclick="toggleEdSection('edChecklistArea')">☑️ Checklist</button>
+          <button type="button" class="tool-chip" style="margin-left:auto;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));color:#fff;border:0" onclick="saveAndCloseEditor()">Done</button>
+        </div>
+        <input type="file" id="edImageInput" accept="image/*" style="display:none" onchange="handleEdImage(event)">
+      </div>
+    </div>
+  </div>
+
+<script>
+const USERS_KEY = 'mevira_keep_users_v1';
+const SESSION_KEY = 'mevira_keep_session_v1';
+const SETTINGS_KEY = 'mevira_keep_settings_v1';
+
+const CARD_COLORS = [
+  { name: 'Default', dark: '', light: '' },
+  { name: 'Indigo', dark: '#23294d', light: '#e0e7ff' },
+  { name: 'Rose', dark: '#4a1d32', light: '#ffe4e6' },
+  { name: 'Amber', dark: '#4a3516', light: '#fef3c7' },
+  { name: 'Emerald', dark: '#173e30', light: '#d1fae5' },
+  { name: 'Cyan', dark: '#163b4a', light: '#cffafe' },
+  { name: 'Purple', dark: '#36214d', light: '#f3e8ff' },
+  { name: 'Slate', dark: '#273142', light: '#e2e8f0' }
+];
+
+let currentUser = null;
+let notes = [];
+let labels = ['Study', 'Personal', 'Work', 'Shopping'];
+let settings = Object.assign({
+  addBottom: true,
+  moveChecked: true,
+  theme: 'dark',
+  directText: false,
+  enableShare: true
+}, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+
+let currentView = 'notes';
+let activeLabel = '';
+let activeType = '';
+let activeColorIdx = -1;
+let searchMode = false;
+let singleCol = false;
+let sortMode = 'new';
+let fabOpen = false;
+let draftNote = null;
+
+function userNotesKey() {
+  return 'mevira_keep_notes_' + (currentUser ? currentUser.email : 'guest');
+}
+function userLabelsKey() {
+  return 'mevira_keep_labels_' + (currentUser ? currentUser.email : 'guest');
+}
+
+function saveAllData() {
+  if (!currentUser) return;
+  localStorage.setItem(userNotesKey(), JSON.stringify(notes));
+  localStorage.setItem(userLabelsKey(), JSON.stringify(labels));
+}
+
+function loadUserData() {
+  notes = JSON.parse(localStorage.getItem(userNotesKey()) || '[]');
+  labels = JSON.parse(localStorage.getItem(userLabelsKey()) || '["Study","Personal","Work","Shopping"]');
+}
+
+/* Auth Functions */
+function clearAuthMessages() {
+  document.getElementById('authError').textContent = '';
+  document.getElementById('authSuccess').textContent = '';
+}
+
+function switchAuthTab(tab) {
+  clearAuthMessages();
+  document.getElementById('authTabs').style.display = 'flex';
+  document.getElementById('forgotForm').style.display = 'none';
+  const isSignup = tab === 'signup';
+  document.getElementById('tabSignup').classList.toggle('active', isSignup);
+  document.getElementById('tabLogin').classList.toggle('active', !isSignup);
+  document.getElementById('signupForm').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('loginForm').style.display = isSignup ? 'none' : 'block';
+}
+
+function openForgotForm() {
+  clearAuthMessages();
+  document.getElementById('authTabs').style.display = 'none';
+  document.getElementById('signupForm').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('forgotForm').style.display = 'block';
+  const typedEmail = document.getElementById('logEmail').value.trim();
+  if (typedEmail) document.getElementById('fpEmail').value = typedEmail;
+}
+
+function handleSignup(e) {
+  e.preventDefault();
+  clearAuthMessages();
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('regPass').value;
+  const errEl = document.getElementById('authError');
+
+  if (!name || !email || pass.length < 4) {
+    errEl.textContent = 'Naam, sahi email aur kam se kam 4 akshar ka password dalein.';
+    return;
+  }
+  const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+  if (users.some(u => u.email === email)) {
+    errEl.textContent = 'Yeh email pehle se registered hai. Login karein.';
+    return;
+  }
+  const newUser = { name, email, pass };
+  users.push(newUser);
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ name, email }));
+  startSession({ name, email });
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  clearAuthMessages();
+  const email = document.getElementById('logEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('logPass').value;
+  const errEl = document.getElementById('authError');
+
+  const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+  const found = users.find(u => u.email === email && u.pass === pass);
+  if (!found) {
+    errEl.textContent = 'Email ya password galat hai.';
+    return;
+  }
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: found.name, email: found.email }));
+  startSession({ name: found.name, email: found.email });
+}
+
+function handleResetPassword(e) {
+  e.preventDefault();
+  clearAuthMessages();
+  const email = document.getElementById('fpEmail').value.trim().toLowerCase();
+  const name = document.getElementById('fpName').value.trim().toLowerCase();
+  const newPass = document.getElementById('fpNewPass').value;
+  const errEl = document.getElementById('authError');
+  const okEl = document.getElementById('authSuccess');
+
+  if (newPass.length < 4) {
+    errEl.textContent = 'Naya password kam se kam 4 akshar ka hona chahiye.';
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+  const idx = users.findIndex(u => u.email === email && (u.name || '').trim().toLowerCase() === name);
+  if (idx === -1) {
+    errEl.textContent = 'Email ya Full Name match nahi hua. Sahi details dalein.';
+    return;
+  }
+
+  users[idx].pass = newPass;
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  document.getElementById('fpName').value = '';
+  document.getElementById('fpNewPass').value = '';
+  switchAuthTab('login');
+  document.getElementById('logEmail').value = email;
+  okEl.textContent = 'Password reset ho gaya! Ab naye password se login karein.';
+}
+
+function startSession(user) {
+  currentUser = user;
+  clearAuthMessages();
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appShell').classList.add('active');
+
+  const initial = (user.name || 'U').charAt(0).toUpperCase();
+  document.getElementById('topAvatar').textContent = initial;
+  document.getElementById('drawerUserName').textContent = user.name;
+  document.getElementById('drawerUserEmail').textContent = user.email;
+  document.getElementById('setAccountName').textContent = user.name;
+  document.getElementById('setAccountEmail').textContent = user.email;
+
+  loadUserData();
+  loadSettingsUI();
+  switchView('notes');
+}
+
+function logoutUser() {
+  closeDrawer();
+  localStorage.removeItem(SESSION_KEY);
+  currentUser = null;
+  notes = [];
+  document.getElementById('appShell').classList.remove('active');
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('logPass').value = '';
+  switchAuthTab('login');
+}
+
+/* Theme & Settings */
+function applyTheme() {
+  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  const useLight = settings.theme === 'light' || (settings.theme === 'system' && prefersLight);
+  document.body.classList.toggle('light', useLight);
+  const label = useLight ? '🌙 Dark' : '☀️ Light';
+  const btn1 = document.getElementById('quickThemeBtn');
+  const btn2 = document.getElementById('authThemeBtn');
+  if (btn1) btn1.textContent = label;
+  if (btn2) btn2.textContent = label;
+}
+
+function quickToggleTheme() {
+  const isCurrentlyLight = document.body.classList.contains('light');
+  settings.theme = isCurrentlyLight ? 'dark' : 'light';
+  const sel = document.getElementById('setTheme');
+  if (sel) sel.value = settings.theme;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  applyTheme();
+  if (currentUser) {
+    renderFilterOptions();
+    renderNotes();
+  }
+}
+
+function loadSettingsUI() {
+  document.getElementById('setAddBottom').checked = settings.addBottom;
+  document.getElementById('setMoveChecked').checked = settings.moveChecked;
+  document.getElementById('setTheme').value = settings.theme;
+  document.getElementById('setDirectText').checked = settings.directText;
+  document.getElementById('setEnableShare').checked = settings.enableShare;
+  applyTheme();
+}
+
+function saveSettings() {
+  settings.addBottom = document.getElementById('setAddBottom').checked;
+  settings.moveChecked = document.getElementById('setMoveChecked').checked;
+  settings.theme = document.getElementById('setTheme').value;
+  settings.directText = document.getElementById('setDirectText').checked;
+  settings.enableShare = document.getElementById('setEnableShare').checked;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  applyTheme();
+  renderFilterOptions();
+  renderNotes();
+}
+
+/* Drawer & Views */
+function openDrawer() {
+  renderDrawerLabels();
+  document.getElementById('navDrawer').classList.add('open');
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('navDrawer').classList.remove('open');
+  document.getElementById('drawerBackdrop').classList.remove('open');
+}
+function handleTopLeftBtn() {
+  if (searchMode) closeSearchFilters();
+  else openDrawer();
+}
+
+function renderDrawerLabels() {
+  const box = document.getElementById('drawerLabelsList');
+  box.innerHTML = '';
+  labels.forEach(lbl => {
+    const div = document.createElement('div');
+    div.className = 'nav-item' + (currentView === 'label' && activeLabel === lbl ? ' active' : '');
+    div.textContent = '🏷️ ' + lbl;
+    div.onclick = () => { activeLabel = lbl; switchView('label'); };
+    box.appendChild(div);
+  });
+}
+
+function createNewLabel() {
+  const name = prompt('New label name:');
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (!labels.includes(clean)) {
+    labels.push(clean);
+    saveAllData();
+  }
+  renderDrawerLabels();
+  renderFilterOptions();
+}
+
+function switchView(view) {
+  currentView = view;
+  closeDrawer();
+  closeSearchFilters();
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.view === view);
+  });
+  const isSettings = view === 'settings';
+  document.getElementById('settingsView').classList.toggle('open', isSettings);
+  document.getElementById('notesGrid').style.display = isSettings ? 'none' : 'block';
+  document.getElementById('fabContainer').style.display = (isSettings || view === 'trash') ? 'none' : 'flex';
+  renderNotes();
+}
+
+/* Search & Filter Panel */
+function openSearchFilters() {
+  if (currentView === 'settings') switchView('notes');
+  searchMode = true;
+  document.getElementById('menuOrBackBtn').textContent = '←';
+  document.getElementById('filterPanel').classList.add('open');
+  renderFilterOptions();
+}
+
+function closeSearchFilters() {
+  searchMode = false;
+  document.getElementById('menuOrBackBtn').textContent = '☰';
+  document.getElementById('filterPanel').classList.remove('open');
+  document.getElementById('searchInput').value = '';
+  activeType = '';
+  activeColorIdx = -1;
+  renderNotes();
+}
+
+function toggleTypeFilter(t) {
+  activeType = (activeType === t) ? '' : t;
+  renderFilterOptions();
+  renderNotes();
+}
+
+function renderFilterOptions() {
+  document.querySelectorAll('.filter-chip-item[data-type]').forEach(el => {
+    el.classList.toggle('active', el.dataset.type === activeType);
+  });
+  const lblRow = document.getElementById('filterLabelsRow');
+  if (lblRow) {
+    lblRow.innerHTML = '';
+    labels.forEach(lbl => {
+      const item = document.createElement('div');
+      item.className = 'filter-chip-item' + (activeLabel === lbl && searchMode ? ' active' : '');
+      item.innerHTML = `<div class="filter-circle">🏷️</div><span>${lbl}</span>`;
+      item.onclick = () => {
+        activeLabel = (activeLabel === lbl) ? '' : lbl;
+        renderFilterOptions();
+        renderNotes();
+      };
+      lblRow.appendChild(item);
+    });
+  }
+  const colRow = document.getElementById('filterColorsRow');
+  if (colRow) {
+    colRow.innerHTML = '';
+    const isLight = document.body.classList.contains('light');
+    CARD_COLORS.forEach((c, idx) => {
+      const dot = document.createElement('div');
+      dot.className = 'color-dot' + (activeColorIdx === idx ? ' active' : '');
+      dot.style.background = idx === 0 ? 'transparent' : (isLight ? c.light : c.dark);
+      if (idx === 0) dot.textContent = '🚫';
+      dot.onclick = () => {
+        activeColorIdx = (activeColorIdx === idx) ? -1 : idx;
+        renderFilterOptions();
+        renderNotes();
+      };
+      colRow.appendChild(dot);
+    });
+  }
+}
+
+function resetFilters() {
+  activeType = '';
+  activeColorIdx = -1;
+  if (currentView !== 'label') activeLabel = '';
+  document.getElementById('searchInput').value = '';
+  renderFilterOptions();
+  renderNotes();
+}
+
+function toggleColumns() {
+  singleCol = !singleCol;
+  document.getElementById('notesGrid').classList.toggle('single-col', singleCol);
+  document.getElementById('colToggleBtn').textContent = singleCol ? '⊞' : '☷';
+}
+
+function cycleSort() {
+  const order = ['new', 'old', 'az'];
+  sortMode = order[(order.indexOf(sortMode) + 1) % order.length];
+  renderNotes();
+}
+
+/* FAB Speed-Dial */
+function handleFabClick() {
+  if (settings.directText && !fabOpen) {
+    openNewNote('text');
+    return;
+  }
+  fabOpen = !fabOpen;
+  document.getElementById('fabMenu').classList.toggle('open', fabOpen);
+  document.getElementById('fabOverlay').classList.toggle('open', fabOpen);
+  document.getElementById('fabMainBtn').textContent = fabOpen ? '✕' : '+';
+}
+
+function closeFabMenu() {
+  fabOpen = false;
+  document.getElementById('fabMenu').classList.remove('open');
+  document.getElementById('fabOverlay').classList.remove('open');
+  document.getElementById('fabMainBtn').textContent = '+';
+}
+
+/* Note Editor */
+function openNewNote(mode) {
+  closeFabMenu();
+  draftNote = {
+    id: String(Date.now()),
+    title: '',
+    text: '',
+    todos: mode === 'list' ? [{ text: '', done: false }] : [],
+    image: '',
+    drawing: '',
+    audio: '',
+    label: currentView === 'label' ? activeLabel : '',
+    reminder: '',
+    colorIdx: 0,
+    pinned: false,
+    archived: false,
+    trashed: false,
+    updatedAt: Date.now()
+  };
+  openEditorModal(draftNote, mode);
+}
+
+function openExistingNote(id) {
+  const found = notes.find(n => n.id === id);
+  if (!found) return;
+  draftNote = JSON.parse(JSON.stringify(found));
+  openEditorModal(draftNote, draftNote.todos && draftNote.todos.length ? 'list' : 'text');
+}
+
+function openEditorModal(note, focusMode) {
+  document.getElementById('edTitle').value = note.title || '';
+  document.getElementById('edText').value = note.text || '';
+  document.getElementById('edReminder').value = note.reminder || '';
+
+  const lblSel = document.getElementById('edLabel');
+  lblSel.innerHTML = '<option value="">No label</option>' + labels.map(l => `<option value="${l}" ${note.label === l ? 'selected' : ''}>🏷️ ${l}</option>`).join('');
+
+  const imgPrev = document.getElementById('edImgPreview');
+  const visual = note.image || note.drawing;
+  if (visual) { imgPrev.src = visual; imgPrev.style.display = 'block'; }
+  else { imgPrev.style.display = 'none'; }
+
+  const audPrev = document.getElementById('edAudioPreview');
+  if (note.audio) { audPrev.src = note.audio; audPrev.style.display = 'block'; }
+  else { audPrev.style.display = 'none'; }
+
+  document.getElementById('edChecklistArea').style.display = (focusMode === 'list' || (note.todos && note.todos.length)) ? 'block' : 'none';
+  document.getElementById('edDrawBox').style.display = focusMode === 'drawing' ? 'block' : 'none';
+  document.getElementById('edAudioBox').style.display = focusMode === 'audio' ? 'block' : 'none';
+
+  renderEditorTodos();
+  renderEditorColors();
+  applyEditorSheetColor();
+
+  document.getElementById('editorModal').classList.add('open');
+  if (focusMode === 'image') setTimeout(() => document.getElementById('edImageInput').click(), 120);
+}
+
+function applyEditorSheetColor() {
+  const sheet = document.getElementById('editorSheet');
+  const isLight = document.body.classList.contains('light');
+  const c = CARD_COLORS[draftNote.colorIdx || 0];
+  sheet.style.background = (draftNote.colorIdx > 0) ? (isLight ? c.light : c.dark) : 'var(--surface)';
+}
+
+function renderEditorColors() {
+  const row = document.getElementById('edColorRow');
+  row.innerHTML = '';
+  const isLight = document.body.classList.contains('light');
+  CARD_COLORS.forEach((c, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + ((draftNote.colorIdx || 0) === idx ? ' active' : '');
+    dot.style.width = '30px';
+    dot.style.height = '30px';
+    dot.style.background = idx === 0 ? 'transparent' : (isLight ? c.light : c.dark);
+    if (idx === 0) dot.textContent = '🚫';
+    dot.onclick = () => {
+      draftNote.colorIdx = idx;
+      renderEditorColors();
+      applyEditorSheetColor();
+    };
+    row.appendChild(dot);
+  });
+}
+
+function toggleEdSection(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+}
+
+function renderEditorTodos() {
+  const box = document.getElementById('edTodoList');
+  box.innerHTML = '';
+  (draftNote.todos || []).forEach((td, idx) => {
+    const row = document.createElement('div');
+    row.className = 'todo-edit-row';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!td.done;
+    cb.onchange = () => { draftNote.todos[idx].done = cb.checked; };
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = td.text;
+    inp.placeholder = 'List item';
+    inp.oninput = () => { draftNote.todos[idx].text = inp.value; };
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'icon-btn';
+    del.textContent = '✕';
+    del.onclick = () => { draftNote.todos.splice(idx, 1); renderEditorTodos(); };
+
+    row.append(cb, inp, del);
+    box.appendChild(row);
+  });
+}
+
+function addEditorTodoItem() {
+  if (!draftNote.todos) draftNote.todos = [];
+  const item = { text: '', done: false };
+  if (settings.addBottom) draftNote.todos.push(item);
+  else draftNote.todos.unshift(item);
+  renderEditorTodos();
+}
+
+function handleEdImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    draftNote.image = ev.target.result;
+    const p = document.getElementById('edImgPreview');
+    p.src = draftNote.image;
+    p.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Drawing Canvas */
+const canvas = document.getElementById('drawCanvas');
+const ctx = canvas.getContext('2d');
+let drawingActive = false;
+function getCanvasPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  return {
+    x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+    y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+canvas.addEventListener('pointerdown', e => {
+  drawingActive = true;
+  const p = getCanvasPos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0f172a';
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drawingActive) return;
+  const p = getCanvasPos(e);
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+});
+window.addEventListener('pointerup', () => { drawingActive = false; });
+
+function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+function saveCanvasToNote() {
+  draftNote.drawing = canvas.toDataURL('image/png');
+  const p = document.getElementById('edImgPreview');
+  p.src = draftNote.drawing;
+  p.style.display = 'block';
+  document.getElementById('edDrawBox').style.display = 'none';
+}
+
+/* Audio Record & Dictate */
+let mediaRecorder = null, audioChunks = [], isRecording = false;
+async function toggleRecordAudio() {
+  if (isRecording) { mediaRecorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks = [];
+    isRecording = true;
+    document.getElementById('recBtn').textContent = '⏹️ Stop Recording';
+    document.getElementById('recStatus').textContent = '🔴 Recording...';
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftNote.audio = reader.result;
+        const ap = document.getElementById('edAudioPreview');
+        ap.src = draftNote.audio;
+        ap.style.display = 'block';
+        document.getElementById('recStatus').textContent = '✅ Audio attached';
+      };
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach(t => t.stop());
+      isRecording = false;
+      document.getElementById('recBtn').textContent = '🎙️ Start Recording';
+    };
+    mediaRecorder.start();
+  } catch {
+    alert('Microphone permission required!');
+  }
+}
+
+function dictateIntoNote() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Speech recognition not supported here'); return; }
+  const rec = new SR();
+  rec.lang = 'hi-IN';
+  document.getElementById('recStatus').textContent = '🎙️ Speak now...';
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    const ta = document.getElementById('edText');
+    ta.value = (ta.value ? ta.value + ' ' : '') + txt;
+    document.getElementById('recStatus').textContent = '✅ Text added';
+  };
+  rec.start();
+}
+
+function toggleEdPin() { draftNote.pinned = !draftNote.pinned; alert(draftNote.pinned ? '📌 Pinned' : 'Unpinned'); }
+function toggleEdArchive() { draftNote.archived = !draftNote.archived; saveAndCloseEditor(); }
+function deleteEdNote() {
+  if (draftNote.trashed) {
+    if (confirm('Delete forever?')) {
+      notes = notes.filter(n => n.id !== draftNote.id);
+      saveAllData();
+    }
+  } else {
+    draftNote.trashed = true;
+    upsertNote(draftNote);
+  }
+  document.getElementById('editorModal').classList.remove('open');
+  renderNotes();
+}
+
+function upsertNote(n) {
+  n.todos = (n.todos || []).filter(t => t.text.trim() !== '');
+  const hasContent = n.title || n.text || n.todos.length || n.image || n.drawing || n.audio;
+  const idx = notes.findIndex(x => x.id === n.id);
+  if (!hasContent) {
+    if (idx > -1) notes.splice(idx, 1);
+  } else if (idx > -1) {
+    notes[idx] = n;
+  } else {
+    notes.unshift(n);
+  }
+  saveAllData();
+}
+
+function saveAndCloseEditor() {
+  if (!draftNote) return;
+  draftNote.title = document.getElementById('edTitle').value.trim();
+  draftNote.text = document.getElementById('edText').value.trim();
+  draftNote.label = document.getElementById('edLabel').value;
+  draftNote.reminder = document.getElementById('edReminder').value;
+  draftNote.updatedAt = Date.now();
+  upsertNote(draftNote);
+  draftNote = null;
+  document.getElementById('editorModal').classList.remove('open');
+  renderNotes();
+}
+
+/* Render Notes */
+function renderNotes() {
+  if (!currentUser) return;
+  const grid = document.getElementById('notesGrid');
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const isLight = document.body.classList.contains('light');
+
+  const activeCount = notes.filter(n => !n.trashed && !n.archived).length;
+  document.getElementById('statBadge').textContent = `${activeCount} Notes`;
+
+  let list = notes.filter(n => {
+    if (currentView === 'trash') return n.trashed;
+    if (n.trashed) return false;
+    if (currentView === 'archive') return n.archived;
+    if (n.archived) return false;
+    if (currentView === 'reminders' && !n.reminder) return false;
+    if (currentView === 'label' && n.label !== activeLabel) return false;
+    if (searchMode && activeLabel && n.label !== activeLabel) return false;
+    if (activeType === 'list' && !(n.todos && n.todos.length)) return false;
+    if (activeType === 'audio' && !n.audio) return false;
+    if (activeType === 'image' && !n.image) return false;
+    if (activeType === 'drawing' && !n.drawing) return false;
+    if (activeColorIdx >= 0 && (n.colorIdx || 0) !== activeColorIdx) return false;
+    if (q) {
+      const hay = [n.title, n.text, n.label, ...(n.todos || []).map(t => t.text)].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortMode === 'old') list.sort((a, b) => a.updatedAt - b.updatedAt);
+  else if (sortMode === 'az') list.sort((a, b) => (a.title || a.text || '').localeCompare(b.title || b.text || ''));
+  else list.sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
+
+  const viewNames = { notes: 'Notes', reminders: 'Reminders', label: 'Label: ' + activeLabel, archive: 'Archive', trash: 'Trash' };
+  const sortNames = { new: 'Newest first', old: 'Oldest first', az: 'A–Z' };
+  document.getElementById('viewTitle').textContent = `${viewNames[currentView] || 'Notes'} • ${sortNames[sortMode]}`;
+  document.getElementById('clearFilterBtn').style.display = (activeType || activeColorIdx >= 0 || q) ? 'inline-block' : 'none';
+
+  grid.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state">Koi note nahi mila — niche + dabakar banayein</div>`;
+    return;
+  }
+
+  list.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'note-card' + (n.pinned ? ' pinned-card' : '');
+    const cObj = CARD_COLORS[n.colorIdx || 0];
+    if ((n.colorIdx || 0) > 0) card.style.background = isLight ? cObj.light : cObj.dark;
+
+    card.onclick = e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'AUDIO') return;
+      openExistingNote(n.id);
+    };
+
+    const visual = n.image || n.drawing;
+    if (visual) {
+      const img = document.createElement('img');
+      img.src = visual;
+      img.className = 'note-media';
+      card.appendChild(img);
+    }
+
+    if (n.title) {
+      const h = document.createElement('div');
+      h.className = 'note-title';
+      h.textContent = (n.pinned ? '📌 ' : '') + n.title;
+      card.appendChild(h);
+    }
+
+    if (n.text) {
+      const p = document.createElement('p');
+      p.className = 'note-body';
+      p.textContent = n.text.length > 260 ? n.text.slice(0, 260) + '...' : n.text;
+      card.appendChild(p);
+    }
+
+    if (n.todos && n.todos.length) {
+      const tWrap = document.createElement('div');
+      tWrap.className = 'card-todos';
+      let orderedTodos = n.todos.map((t, idx) => ({ ...t, _idx: idx }));
+      if (settings.moveChecked) orderedTodos.sort((a, b) => Number(a.done) - Number(b.done));
+      orderedTodos.slice(0, 6).forEach(td => {
+        const row = document.createElement('div');
+        row.className = 'card-todo-row';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!td.done;
+        cb.onchange = () => {
+          n.todos[td._idx].done = cb.checked;
+          saveAllData();
+          renderNotes();
+        };
+        const sp = document.createElement('span');
+        sp.textContent = td.text;
+        if (td.done) sp.className = 'done';
+        row.append(cb, sp);
+        tWrap.appendChild(row);
+      });
+      card.appendChild(tWrap);
+    }
+
+    if (n.audio) {
+      const au = document.createElement('audio');
+      au.src = n.audio;
+      au.controls = true;
+      au.style.width = '100%';
+      au.style.marginTop = '8px';
+      card.appendChild(au);
+    }
+
+    if (n.label || n.reminder) {
+      const chips = document.createElement('div');
+      chips.className = 'card-chips';
+      if (n.label) chips.innerHTML += `<span class="mini-chip">🏷️ ${n.label}</span>`;
+      if (n.reminder) chips.innerHTML += `<span class="mini-chip">⏰ ${new Date(n.reminder).toLocaleDateString()}</span>`;
+      card.appendChild(chips);
+    }
+
+    const qBar = document.createElement('div');
+    qBar.className = 'card-quick-bar';
+    if (currentView === 'trash') {
+      qBar.innerHTML = `<button type="button" onclick="restoreFromTrash('${n.id}')">Restore</button><button type="button" onclick="deleteForever('${n.id}')">Delete</button>`;
+    } else {
+      qBar.innerHTML = `
+        <button type="button" onclick="quickPin('${n.id}')">${n.pinned ? 'Unpin' : 'Pin'}</button>
+        ${settings.enableShare ? `<button type="button" onclick="quickShare('${n.id}')">Share</button>` : ''}
+        <button type="button" onclick="quickArchive('${n.id}')">${n.archived ? 'Unarchive' : 'Archive'}</button>
+      `;
+    }
+    card.appendChild(qBar);
+    grid.appendChild(card);
+  });
+}
+
+function quickPin(id) {
+  const n = notes.find(x => x.id === id);
+  if (n) { n.pinned = !n.pinned; saveAllData(); renderNotes(); }
+}
+function quickArchive(id) {
+  const n = notes.find(x => x.id === id);
+  if (n) { n.archived = !n.archived; saveAllData(); renderNotes(); }
+}
+function restoreFromTrash(id) {
+  const n = notes.find(x => x.id === id);
+  if (n) { n.trashed = false; saveAllData(); renderNotes(); }
+}
+function deleteForever(id) {
+  if (confirm('Permanently delete?')) {
+    notes = notes.filter(x => x.id !== id);
+    saveAllData();
+    renderNotes();
+  }
+}
+function quickShare(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  const txt = [n.title, n.text, ...(n.todos || []).map(t => (t.done ? '[x] ' : '[ ] ') + t.text)].filter(Boolean).join('\n');
+  if (navigator.share) navigator.share({ title: n.title || 'Mevira Keep', text: txt }).catch(() => {});
+  else navigator.clipboard.writeText(txt).then(() => alert('Copied to clipboard!'));
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ user: currentUser, notes, labels, settings })], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mevira-keep-${currentUser.email}.json`;
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (Array.isArray(data.notes)) notes = data.notes;
+      else if (Array.isArray(data)) notes = data;
+      if (Array.isArray(data.labels)) labels = data.labels;
+      saveAllData();
+      renderNotes();
+      alert('Backup restored!');
+    } catch {
+      alert('Invalid backup file');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* Boot */
+applyTheme();
+const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+if (savedSession && savedSession.email) {
+  startSession(savedSession);
+}
+</script>
+</body>
+</html>
